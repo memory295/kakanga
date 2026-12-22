@@ -31,7 +31,7 @@ export const useProjects = (dashboardMode = false) => {
 
   const fetchProjects = async () => {
     try {
-      setLoading(true);
+      if (dashboardMode || projects.length === 0) setLoading(true);
       setError(null);
       const supabaseProjects = await projectsService.getAll();
       
@@ -86,7 +86,7 @@ export const useServices = (dashboardMode = false) => {
 
   const fetchServices = async () => {
     try {
-      setLoading(true);
+      if (dashboardMode || services.length === 0) setLoading(true);
       setError(null);
       const supabaseServices = await servicesService.getAll();
       
@@ -141,7 +141,7 @@ export const useStaff = (dashboardMode = false) => {
 
   const fetchStaff = async () => {
     try {
-      setLoading(true);
+      if (dashboardMode || staff.length === 0) setLoading(true);
       setError(null);
       const supabaseStaff = await staffService.getAll();
       
@@ -198,7 +198,7 @@ export const useVacancies = (dashboardMode = false) => {
 
   const fetchVacancies = async () => {
     try {
-      setLoading(true);
+      if (dashboardMode || vacancies.length === 0) setLoading(true);
       setError(null);
       const supabaseVacancies = await vacanciesService.getAll();
       
@@ -228,7 +228,7 @@ export const useVacancies = (dashboardMode = false) => {
 
   const fetchActiveVacancies = async () => {
     try {
-      setLoading(true);
+      if (dashboardMode || vacancies.length === 0) setLoading(true);
       setError(null);
       const supabaseVacancies = await vacanciesService.getActive();
       

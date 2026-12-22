@@ -9,11 +9,11 @@ export default function SupabaseTest() {
   const [error, setError] = useState<string | null>(null);
 
   // Wrap any thenable/promise-like (including Supabase query builders) with a timeout
-  function withTimeout<T>(promiseLike: any, ms = 5000): Promise<T> {
+  function withTimeout<T>(promiseLike: any, ms = 12000): Promise<T> {
     const p = Promise.resolve(promiseLike as any) as Promise<T>;
     return Promise.race([
       p,
-      new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Request timed out')), ms)) as Promise<T>,
+      new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`Request timed out after ${ms / 1000}s`)), ms)) as Promise<T>,
     ]);
   }
 
@@ -32,7 +32,7 @@ export default function SupabaseTest() {
         setStatus('Testing basic connection...');
         const healthRes: any = await withTimeout(
           supabase.from('projects').select('id').limit(1),
-          4000
+          12000
         );
         if (healthRes?.error) {
           throw new Error(`Health check failed: ${healthRes.error.message}`);
@@ -55,7 +55,7 @@ export default function SupabaseTest() {
         setStatus('Fetching sample data...');
         const sampleRes: any = await withTimeout(
           supabase.from('projects').select('*').limit(3),
-          4000
+          12000
         );
         if (sampleRes?.error && sampleRes.error.code !== 'PGRST116') {
           throw new Error(`Data fetch failed: ${sampleRes.error.message}`);
