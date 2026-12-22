@@ -191,7 +191,7 @@ const Footer = () => {
       <div className="py-4 border-t border-white/10">
         <div className="container-wide px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-gray-500 text-sm">
+            <p className="text-white/90 text-sm font-medium">
               © {new Date().getFullYear()} Kakanga Constructions. All rights reserved.
             </p>
             <div className="flex gap-6">

@@ -117,7 +117,7 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            <div className="mt-6 text-center text-xs text-muted-foreground">
+            <div className="mt-6 text-center text-xs text-gray-700 font-medium">
               © {currentYear} Kakanga Constructions. All rights reserved.
             </div>
           </CardContent>

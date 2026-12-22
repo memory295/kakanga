@@ -112,32 +112,44 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Main content */}
       <div className="lg:pl-64">
         {/* Top bar */}
-        <div className="sticky top-0 z-40 bg-white border-b px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden text-gray-500 hover:text-gray-700 mr-4"
-              >
-                <Menu className="h-6 w-6" />
-              </button>
-              <h1 className="text-lg font-semibold text-gray-900">
-                Content Management
-              </h1>
-            </div>
-            <div className="flex items-center space-x-4">
+        <div className="sticky top-0 z-40 bg-white border-b px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
+              <div className="flex items-center min-w-0">
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  className="lg:hidden text-gray-500 hover:text-gray-700 mr-3 shrink-0"
+                  aria-label="Open menu"
+                >
+                  <Menu className="h-6 w-6" />
+                </button>
+                <h1 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+                  Content Management
+                </h1>
+              </div>
               <Link
                 href="/"
-                className="text-sm text-blue-600 hover:underline flex items-center"
+                className="text-sm text-blue-600 hover:underline flex items-center shrink-0 sm:hidden"
+              >
+                <Home className="h-4 w-4 mr-1" />
+                View Site
+              </Link>
+            </div>
+            <div className="flex items-center justify-between gap-2 sm:gap-4 sm:justify-end">
+              <Link
+                href="/"
+                className="hidden sm:flex text-sm text-blue-600 hover:underline items-center shrink-0"
               >
                 <Home className="h-4 w-4 mr-1" />
                 View Site
               </Link>
               {user ? (
                 <>
-                  <div className="flex items-center space-x-2 text-sm text-gray-700">
-                    <span>Welcome, {user.displayName || user.email}</span>
-                    <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
+                  <div className="flex items-center gap-2 text-sm text-gray-700 min-w-0">
+                    <span className="truncate max-w-[140px] md:max-w-[220px]">
+                      Welcome, {user.displayName || user.email}
+                    </span>
+                    <span className="shrink-0 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
                       {user.role}
                     </span>
                   </div>
@@ -145,14 +157,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     variant="outline"
                     size="sm"
                     onClick={handleSignOut}
-                    className="flex items-center"
+                    className="flex items-center shrink-0"
                   >
                     <LogOut className="h-4 w-4 mr-1" />
                     Sign Out
                   </Button>
                 </>
               ) : (
-                <Link href="/login" className="text-sm text-blue-600 hover:underline">
+                <Link href="/login" className="text-sm text-blue-600 hover:underline shrink-0">
                   Sign In
                 </Link>
               )}
