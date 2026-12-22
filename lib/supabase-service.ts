@@ -12,6 +12,34 @@ import {
   UpdateFormData,
 } from './types';
 
+const CACHE_TTL_MS = 30_000;
+const queryCache = new Map<string, { expiresAt: number; value: unknown }>();
+const inFlightQueries = new Map<string, Promise<unknown>>();
+
+async function cachedQuery<T>(key: string, loader: () => Promise<T>): Promise<T> {
+  const hit = queryCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value as T;
+
+  const inFlight = inFlightQueries.get(key);
+  if (inFlight) return inFlight as Promise<T>;
+
+  const promise = loader()
+    .then((value) => {
+      queryCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, value });
+      return value;
+    })
+    .finally(() => inFlightQueries.delete(key));
+
+  inFlightQueries.set(key, promise);
+  return promise;
+}
+
+function invalidateCache(prefix: string) {
+  queryCache.forEach((_value, key) => {
+    if (key.startsWith(prefix)) queryCache.delete(key);
+  });
+}
+
 // Helper function to convert database row to frontend format
 const convertDatabaseFields = (data: any) => {
   const converted = { ...data };
@@ -103,45 +131,49 @@ const convertToDatabase = (data: any) => {
 // Projects Service
 export const projectsService = {
   async getAll(): Promise<Project[]> {
-    try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .order('created_at', { ascending: false });
+    return cachedQuery('projects:all', async () => {
+      try {
+        const { data, error } = await supabase
+          .from('projects')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Supabase error fetching projects:', error);
+        if (error) {
+          console.error('Supabase error fetching projects:', error);
+          throw error;
+        }
+
+        if (!data) {
+          console.warn('No data returned from projects query');
+          return [];
+        }
+
+        return data.map(item => convertDatabaseFields(item) as Project);
+      } catch (error) {
+        console.error('Error fetching projects:', error);
         throw error;
       }
-
-      if (!data) {
-        console.warn('No data returned from projects query');
-        return [];
-      }
-
-      return data.map(item => convertDatabaseFields(item) as Project);
-    } catch (error) {
-      console.error('Error fetching projects:', error);
-      throw error;
-    }
+    });
   },
 
   async getById(id: string): Promise<Project | null> {
-    try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('id', id)
-        .single();
+    return cachedQuery(`projects:${id}`, async () => {
+      try {
+        const { data, error } = await supabase
+          .from('projects')
+          .select('*')
+          .eq('id', id)
+          .single();
 
-      if (error) throw error;
-      if (!data) return null;
+        if (error) throw error;
+        if (!data) return null;
 
-      return convertDatabaseFields(data) as Project;
-    } catch (error) {
-      console.error('Error fetching project:', error);
-      return null;
-    }
+        return convertDatabaseFields(data) as Project;
+      } catch (error) {
+        console.error('Error fetching project:', error);
+        return null;
+      }
+    });
   },
 
   async create(data: ProjectFormData): Promise<string | null> {
@@ -163,6 +195,7 @@ export const projectsService = {
       if (error) throw error;
       if (!result) return null;
       
+      invalidateCache('projects:');
       console.log('Project created successfully with ID:', result.id);
       return result.id;
     } catch (error) {
@@ -193,6 +226,7 @@ export const projectsService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('projects:');
       return true;
     } catch (error) {
       console.error('Error updating project:', error);
@@ -208,6 +242,7 @@ export const projectsService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('projects:');
       return true;
     } catch (error) {
       console.error('Error deleting project:', error);
@@ -219,45 +254,49 @@ export const projectsService = {
 // Services Service
 export const servicesService = {
   async getAll(): Promise<Service[]> {
-    try {
-      const { data, error } = await supabase
-        .from('services')
-        .select('*')
-        .order('created_at', { ascending: false });
+    return cachedQuery('services:all', async () => {
+      try {
+        const { data, error } = await supabase
+          .from('services')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Supabase error fetching services:', error);
+        if (error) {
+          console.error('Supabase error fetching services:', error);
+          throw error;
+        }
+
+        if (!data) {
+          console.warn('No data returned from services query');
+          return [];
+        }
+
+        return data.map(item => convertDatabaseFields(item) as Service);
+      } catch (error) {
+        console.error('Error fetching services:', error);
         throw error;
       }
-
-      if (!data) {
-        console.warn('No data returned from services query');
-        return [];
-      }
-
-      return data.map(item => convertDatabaseFields(item) as Service);
-    } catch (error) {
-      console.error('Error fetching services:', error);
-      throw error;
-    }
+    });
   },
 
   async getById(id: string): Promise<Service | null> {
-    try {
-      const { data, error } = await supabase
-        .from('services')
-        .select('*')
-        .eq('id', id)
-        .single();
+    return cachedQuery(`services:${id}`, async () => {
+      try {
+        const { data, error } = await supabase
+          .from('services')
+          .select('*')
+          .eq('id', id)
+          .single();
 
-      if (error) throw error;
-      if (!data) return null;
+        if (error) throw error;
+        if (!data) return null;
 
-      return convertDatabaseFields(data) as Service;
-    } catch (error) {
-      console.error('Error fetching service:', error);
-      return null;
-    }
+        return convertDatabaseFields(data) as Service;
+      } catch (error) {
+        console.error('Error fetching service:', error);
+        return null;
+      }
+    });
   },
 
   async create(data: ServiceFormData): Promise<string | null> {
@@ -279,6 +318,7 @@ export const servicesService = {
       if (error) throw error;
       if (!result) return null;
       
+      invalidateCache('services:');
       console.log('Service created successfully with ID:', result.id);
       return result.id;
     } catch (error) {
@@ -300,6 +340,7 @@ export const servicesService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('services:');
       return true;
     } catch (error) {
       console.error('Error updating service:', error);
@@ -315,6 +356,7 @@ export const servicesService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('services:');
       return true;
     } catch (error) {
       console.error('Error deleting service:', error);
@@ -326,45 +368,49 @@ export const servicesService = {
 // Staff Service
 export const staffService = {
   async getAll(): Promise<Staff[]> {
-    try {
-      const { data, error } = await supabase
-        .from('staff')
-        .select('*')
-        .order('created_at', { ascending: false });
+    return cachedQuery('staff:all', async () => {
+      try {
+        const { data, error } = await supabase
+          .from('staff')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Supabase error fetching staff:', error);
+        if (error) {
+          console.error('Supabase error fetching staff:', error);
+          throw error;
+        }
+
+        if (!data) {
+          console.warn('No data returned from staff query');
+          return [];
+        }
+
+        return data.map(item => convertDatabaseFields(item) as Staff);
+      } catch (error) {
+        console.error('Error fetching staff:', error);
         throw error;
       }
-
-      if (!data) {
-        console.warn('No data returned from staff query');
-        return [];
-      }
-
-      return data.map(item => convertDatabaseFields(item) as Staff);
-    } catch (error) {
-      console.error('Error fetching staff:', error);
-      throw error;
-    }
+    });
   },
 
   async getById(id: string): Promise<Staff | null> {
-    try {
-      const { data, error } = await supabase
-        .from('staff')
-        .select('*')
-        .eq('id', id)
-        .single();
+    return cachedQuery(`staff:${id}`, async () => {
+      try {
+        const { data, error } = await supabase
+          .from('staff')
+          .select('*')
+          .eq('id', id)
+          .single();
 
-      if (error) throw error;
-      if (!data) return null;
+        if (error) throw error;
+        if (!data) return null;
 
-      return convertDatabaseFields(data) as Staff;
-    } catch (error) {
-      console.error('Error fetching staff member:', error);
-      return null;
-    }
+        return convertDatabaseFields(data) as Staff;
+      } catch (error) {
+        console.error('Error fetching staff member:', error);
+        return null;
+      }
+    });
   },
 
   async create(data: StaffFormData): Promise<string | null> {
@@ -386,6 +432,7 @@ export const staffService = {
       if (error) throw error;
       if (!result) return null;
       
+      invalidateCache('staff:');
       console.log('Staff created successfully with ID:', result.id);
       return result.id;
     } catch (error) {
@@ -407,6 +454,7 @@ export const staffService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('staff:');
       return true;
     } catch (error) {
       console.error('Error updating staff member:', error);
@@ -422,6 +470,7 @@ export const staffService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('staff:');
       return true;
     } catch (error) {
       console.error('Error deleting staff member:', error);
@@ -433,62 +482,68 @@ export const staffService = {
 // Vacancies Service
 export const vacanciesService = {
   async getAll(): Promise<Vacancy[]> {
-    try {
-      const { data, error } = await supabase
-        .from('vacancies')
-        .select('*')
-        .order('created_at', { ascending: false });
+    return cachedQuery('vacancies:all', async () => {
+      try {
+        const { data, error } = await supabase
+          .from('vacancies')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Supabase error fetching vacancies:', error);
+        if (error) {
+          console.error('Supabase error fetching vacancies:', error);
+          throw error;
+        }
+
+        if (!data) {
+          console.warn('No data returned from vacancies query');
+          return [];
+        }
+
+        return data.map(item => convertDatabaseFields(item) as Vacancy);
+      } catch (error) {
+        console.error('Error fetching vacancies:', error);
         throw error;
       }
-
-      if (!data) {
-        console.warn('No data returned from vacancies query');
-        return [];
-      }
-
-      return data.map(item => convertDatabaseFields(item) as Vacancy);
-    } catch (error) {
-      console.error('Error fetching vacancies:', error);
-      throw error;
-    }
+    });
   },
 
   async getActive(): Promise<Vacancy[]> {
-    try {
-      const { data, error } = await supabase
-        .from('vacancies')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+    return cachedQuery('vacancies:active', async () => {
+      try {
+        const { data, error } = await supabase
+          .from('vacancies')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      return data.map(item => convertDatabaseFields(item) as Vacancy);
-    } catch (error) {
-      console.error('Error fetching active vacancies:', error);
-      throw error;
-    }
+        return data.map(item => convertDatabaseFields(item) as Vacancy);
+      } catch (error) {
+        console.error('Error fetching active vacancies:', error);
+        throw error;
+      }
+    });
   },
 
   async getById(id: string): Promise<Vacancy | null> {
-    try {
-      const { data, error } = await supabase
-        .from('vacancies')
-        .select('*')
-        .eq('id', id)
-        .single();
+    return cachedQuery(`vacancies:${id}`, async () => {
+      try {
+        const { data, error } = await supabase
+          .from('vacancies')
+          .select('*')
+          .eq('id', id)
+          .single();
 
-      if (error) throw error;
-      if (!data) return null;
+        if (error) throw error;
+        if (!data) return null;
 
-      return convertDatabaseFields(data) as Vacancy;
-    } catch (error) {
-      console.error('Error fetching vacancy:', error);
-      return null;
-    }
+        return convertDatabaseFields(data) as Vacancy;
+      } catch (error) {
+        console.error('Error fetching vacancy:', error);
+        return null;
+      }
+    });
   },
 
   async create(data: VacancyFormData): Promise<string | null> {
@@ -508,7 +563,8 @@ export const vacanciesService = {
 
       if (error) throw error;
       if (!result) return null;
-      
+      invalidateCache('vacancies:');
+
       return result.id;
     } catch (error) {
       console.error('Error creating vacancy:', error);
@@ -529,6 +585,7 @@ export const vacanciesService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('vacancies:');
       return true;
     } catch (error) {
       console.error('Error updating vacancy:', error);
@@ -544,6 +601,7 @@ export const vacanciesService = {
         .eq('id', id);
 
       if (error) throw error;
+      invalidateCache('vacancies:');
       return true;
     } catch (error) {
       console.error('Error deleting vacancy:', error);
@@ -554,37 +612,41 @@ export const vacanciesService = {
 
 export const updatesService = {
   async getAll(includeDrafts = false): Promise<Update[]> {
-    try {
-      let query = supabase
-        .from('updates')
-        .select('*')
-        .order('published_date', { ascending: false })
-        .order('created_at', { ascending: false });
+    return cachedQuery(`updates:all:${includeDrafts}`, async () => {
+      try {
+        let query = supabase
+          .from('updates')
+          .select('*')
+          .order('published_date', { ascending: false })
+          .order('created_at', { ascending: false });
 
-      if (!includeDrafts) {
-        query = query.eq('is_published', true);
+        if (!includeDrafts) {
+          query = query.eq('is_published', true);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+        return (data || []).map(item => convertDatabaseFields(item) as Update);
+      } catch (error) {
+        console.error('Error fetching updates:', error);
+        throw error;
       }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data || []).map(item => convertDatabaseFields(item) as Update);
-    } catch (error) {
-      console.error('Error fetching updates:', error);
-      throw error;
-    }
+    });
   },
 
   async getById(id: string, includeDraft = false): Promise<Update | null> {
-    try {
-      let query = supabase.from('updates').select('*').eq('id', id);
-      if (!includeDraft) query = query.eq('is_published', true);
-      const { data, error } = await query.single();
-      if (error) throw error;
-      return data ? convertDatabaseFields(data) as Update : null;
-    } catch (error) {
-      console.error('Error fetching update:', error);
-      return null;
-    }
+    return cachedQuery(`updates:${id}:${includeDraft}`, async () => {
+      try {
+        let query = supabase.from('updates').select('*').eq('id', id);
+        if (!includeDraft) query = query.eq('is_published', true);
+        const { data, error } = await query.single();
+        if (error) throw error;
+        return data ? convertDatabaseFields(data) as Update : null;
+      } catch (error) {
+        console.error('Error fetching update:', error);
+        return null;
+      }
+    });
   },
 
   async create(data: UpdateFormData): Promise<string | null> {
@@ -600,6 +662,7 @@ export const updatesService = {
         .select('id')
         .single();
       if (error) throw error;
+      invalidateCache('updates:');
       return result?.id || null;
     } catch (error) {
       console.error('Error creating update:', error);
@@ -615,6 +678,7 @@ export const updatesService = {
       });
       const { error } = await supabase.from('updates').update(dbData as any).eq('id', id);
       if (error) throw error;
+      invalidateCache('updates:');
       return true;
     } catch (error) {
       console.error('Error updating update:', error);
@@ -626,6 +690,7 @@ export const updatesService = {
     try {
       const { error } = await supabase.from('updates').delete().eq('id', id);
       if (error) throw error;
+      invalidateCache('updates:');
       return true;
     } catch (error) {
       console.error('Error deleting update:', error);

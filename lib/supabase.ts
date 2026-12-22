@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-const REQUEST_TIMEOUT_MS = 15000
+const REQUEST_TIMEOUT_MS = 8000
 
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const externalSignal = init?.signal

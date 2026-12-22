@@ -12,8 +12,16 @@ const Services = () => {
 
   if (loading) {
     return (
-      <section id="services" className="section-padding bg-background">
+      <section ref={ref as any} id="services" className="section-padding bg-background">
         <div className="container-wide">
+          <div className="text-center mb-16">
+            <span className="caption text-header mb-2 block">
+              What We Do
+            </span>
+            <h2 className="heading-3 mb-4">
+              Our Services
+            </h2>
+          </div>
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
             <p className="mt-4 text-gray-600">Loading services...</p>

@@ -8,7 +8,7 @@ export default function SupabaseTest() {
   const [tables, setTables] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const TIMEOUT_MS = 15000;
+  const TIMEOUT_MS = 10000;
 
   function withTimeout<T>(query: any, ms = TIMEOUT_MS): Promise<T> {
     const controller = new AbortController();
