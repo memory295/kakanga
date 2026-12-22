@@ -46,7 +46,7 @@ export const useProjects = (dashboardMode = false) => {
       }
     } catch (err) {
       console.error('Error fetching projects:', err);
-      setError('Failed to fetch projects');
+      setError(err instanceof Error ? err.message : 'Failed to fetch projects');
       if (!dashboardMode) {
         // Keep seeded defaults on error (only for public site)
         setProjects(seededDefaults);
@@ -101,7 +101,7 @@ export const useServices = (dashboardMode = false) => {
       }
     } catch (err) {
       console.error('Error fetching services:', err);
-      setError('Failed to fetch services');
+      setError(err instanceof Error ? err.message : 'Failed to fetch services');
       if (!dashboardMode) {
         // Keep seeded defaults on error (only for public site)
         setServices(seededDefaults);
@@ -156,7 +156,7 @@ export const useStaff = (dashboardMode = false) => {
       }
     } catch (err) {
       console.error('Error fetching staff:', err);
-      setError('Failed to fetch staff');
+      setError(err instanceof Error ? err.message : 'Failed to fetch staff');
       if (!dashboardMode) {
         // Keep seeded defaults on error (only for public site)
         setStaff(seededDefaults);
@@ -213,7 +213,7 @@ export const useVacancies = (dashboardMode = false) => {
       }
     } catch (err) {
       console.error('Error fetching vacancies:', err);
-      setError('Failed to fetch vacancies');
+      setError(err instanceof Error ? err.message : 'Failed to fetch vacancies');
       if (!dashboardMode) {
         // Fallback to default data on error (only for public site)
         setVacancies(seededDefaults);
@@ -250,7 +250,7 @@ export const useVacancies = (dashboardMode = false) => {
       }
     } catch (err) {
       console.error('Error fetching active vacancies:', err);
-      setError('Failed to fetch active vacancies');
+      setError(err instanceof Error ? err.message : 'Failed to fetch active vacancies');
       // Fallback to default active data on error
       const defaultData = defaultVacancies
         .filter(vacancy => vacancy.isActive)
@@ -293,7 +293,7 @@ export const useUpdates = (dashboardMode = false) => {
       setUpdates(await updatesService.getAll(dashboardMode));
     } catch (err) {
       console.error('Error fetching updates:', err);
-      setError('Failed to fetch updates');
+      setError(err instanceof Error ? err.message : 'Failed to fetch updates');
       setUpdates([]);
     } finally {
       setLoading(false);

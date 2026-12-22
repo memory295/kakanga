@@ -2,24 +2,25 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-const REQUEST_TIMEOUT_MS = 10000
+const REQUEST_TIMEOUT_MS = 15000
 
 const fetchWithTimeout: typeof fetch = async (input, init) => {
+  const externalSignal = init?.signal
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
-  if (init?.signal) {
-    if (init.signal.aborted) {
+  if (externalSignal) {
+    if (externalSignal.aborted) {
       controller.abort()
     } else {
-      init.signal.addEventListener('abort', () => controller.abort(), { once: true })
+      externalSignal.addEventListener('abort', () => controller.abort(), { once: true })
     }
   }
 
   try {
     return await fetch(input, { ...init, signal: controller.signal })
   } catch (error) {
-    if ((error as any)?.name === 'AbortError' && !init?.signal?.aborted) {
+    if ((error as any)?.name === 'AbortError' && !externalSignal?.aborted) {
       throw new Error(`Supabase request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`)
     }
     throw error

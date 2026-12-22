@@ -122,8 +122,7 @@ export const projectsService = {
       return data.map(item => convertDatabaseFields(item) as Project);
     } catch (error) {
       console.error('Error fetching projects:', error);
-      // Return empty array instead of throwing to prevent app crashes
-      return [];
+      throw error;
     }
   },
 
@@ -239,7 +238,7 @@ export const servicesService = {
       return data.map(item => convertDatabaseFields(item) as Service);
     } catch (error) {
       console.error('Error fetching services:', error);
-      return [];
+      throw error;
     }
   },
 
@@ -346,7 +345,7 @@ export const staffService = {
       return data.map(item => convertDatabaseFields(item) as Staff);
     } catch (error) {
       console.error('Error fetching staff:', error);
-      return [];
+      throw error;
     }
   },
 
@@ -453,7 +452,7 @@ export const vacanciesService = {
       return data.map(item => convertDatabaseFields(item) as Vacancy);
     } catch (error) {
       console.error('Error fetching vacancies:', error);
-      return [];
+      throw error;
     }
   },
 
@@ -470,7 +469,7 @@ export const vacanciesService = {
       return data.map(item => convertDatabaseFields(item) as Vacancy);
     } catch (error) {
       console.error('Error fetching active vacancies:', error);
-      return [];
+      throw error;
     }
   },
 
@@ -571,7 +570,7 @@ export const updatesService = {
       return (data || []).map(item => convertDatabaseFields(item) as Update);
     } catch (error) {
       console.error('Error fetching updates:', error);
-      return [];
+      throw error;
     }
   },
 

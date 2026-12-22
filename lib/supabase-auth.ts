@@ -138,51 +138,48 @@ export class AuthService {
     }
   }
 
+  private static buildUser(sessionUser: any, profile?: any): User {
+    return {
+      id: sessionUser.id,
+      email: sessionUser.email!,
+      displayName: sessionUser.user_metadata?.displayName || profile?.display_name || null,
+      role: profile?.role || 'admin',
+      createdAt: profile?.created_at ? new Date(profile.created_at) : new Date(),
+      lastLogin: profile?.last_login ? new Date(profile.last_login) : undefined,
+    };
+  }
+
+  private static async fetchProfile(sessionUser: any): Promise<User | null> {
+    const { data: userData } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', sessionUser.id)
+      .maybeSingle();
+    return this.buildUser(sessionUser, userData);
+  }
+
   static onAuthStateChange(callback: (user: User | null) => void): () => void {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (session?.user) {
-          // Get additional user data
-          const { data: userData } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', session.user.id)
-            .maybeSingle();
-
-          const user: User = {
-            id: session.user.id,
-            email: session.user.email!,
-            displayName: session.user.user_metadata?.displayName || (userData as any)?.display_name || null,
-            role: (userData as any)?.role || 'admin',
-            createdAt: (userData as any)?.created_at ? new Date((userData as any).created_at) : new Date(),
-            lastLogin: (userData as any)?.last_login ? new Date((userData as any).last_login) : undefined,
-          };
-          callback(user);
+          callback(this.buildUser(session.user));
+          try {
+            callback(await this.fetchProfile(session.user));
+          } catch (error) {
+            console.warn('Could not fetch user data:', error);
+          }
         } else {
           callback(null);
         }
       }
     );
 
-    // Also check initial session immediately
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
-        supabase
-          .from('users')
-          .select('*')
-          .eq('id', session.user.id)
-          .maybeSingle()
-          .then(({ data: userData }) => {
-            const user: User = {
-              id: session.user.id,
-              email: session.user.email!,
-              displayName: session.user.user_metadata?.displayName || (userData as any)?.display_name || null,
-              role: (userData as any)?.role || 'admin',
-              createdAt: (userData as any)?.created_at ? new Date((userData as any).created_at) : new Date(),
-              lastLogin: (userData as any)?.last_login ? new Date((userData as any).last_login) : undefined,
-            };
-            callback(user);
-          });
+        callback(this.buildUser(session.user));
+        this.fetchProfile(session.user)
+          .then((user) => user && callback(user))
+          .catch((error) => console.warn('Could not fetch user data:', error));
       } else {
         callback(null);
       }

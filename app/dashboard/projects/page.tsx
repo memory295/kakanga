@@ -84,6 +84,11 @@ export default function ProjectsDashboard() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        {error && !loading && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            Could not load from Supabase: {error}
+          </div>
+        )}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>

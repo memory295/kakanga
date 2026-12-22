@@ -8,16 +8,14 @@ export default function SupabaseTest() {
   const [tables, setTables] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  // Wrap any thenable/promise-like (including Supabase query builders) with a timeout
-  function withTimeout<T>(promiseLike: any, ms = 12000): Promise<T> {
-    const p = Promise.resolve(promiseLike as any) as Promise<T>;
-    return Promise.race([
-      p,
-      new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`Request timed out after ${ms / 1000}s`)), ms)) as Promise<T>,
-    ]);
-  }
+  const TIMEOUT_MS = 15000;
 
-    
+  function withTimeout<T>(query: any, ms = TIMEOUT_MS): Promise<T> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), ms);
+    return Promise.resolve(query?.abortSignal ? query.abortSignal(controller.signal) : query)
+      .finally(() => clearTimeout(timeout)) as Promise<T>;
+  }
 
   useEffect(() => {
     const testConnection = async () => {
@@ -28,34 +26,29 @@ export default function SupabaseTest() {
           return;
         }
 
-        // Test 1: Basic connection (fast)
         setStatus('Testing basic connection...');
         const healthRes: any = await withTimeout(
-          supabase.from('projects').select('id').limit(1),
-          12000
+          supabase.from('projects').select('id').limit(1)
         );
         if (healthRes?.error) {
           throw new Error(`Health check failed: ${healthRes.error.message}`);
         }
 
-        // Test 2: Check tables exist
         setStatus('Checking tables...');
         const tableChecks: any[] = await Promise.all([
-          withTimeout(supabase.from('projects').select('id').limit(1), 4000),
-          withTimeout(supabase.from('services').select('id').limit(1), 4000),
-          withTimeout(supabase.from('staff').select('id').limit(1), 4000),
-          withTimeout(supabase.from('vacancies').select('id').limit(1), 4000),
+          withTimeout(supabase.from('projects').select('id').limit(1)),
+          withTimeout(supabase.from('services').select('id').limit(1)),
+          withTimeout(supabase.from('staff').select('id').limit(1)),
+          withTimeout(supabase.from('vacancies').select('id').limit(1)),
         ]);
 
         const tableNames = ['projects', 'services', 'staff', 'vacancies'];
         const existingTables = tableNames.filter((_, index) => !tableChecks[index]?.error);
         setTables(existingTables);
 
-        // Test 3: Fetch small sample
         setStatus('Fetching sample data...');
         const sampleRes: any = await withTimeout(
-          supabase.from('projects').select('*').limit(3),
-          12000
+          supabase.from('projects').select('*').limit(3)
         );
         if (sampleRes?.error && sampleRes.error.code !== 'PGRST116') {
           throw new Error(`Data fetch failed: ${sampleRes.error.message}`);
