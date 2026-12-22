@@ -37,10 +37,28 @@ if (typeof window !== 'undefined' && (!supabaseUrl || !supabaseAnonKey)) {
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
 
+const authLocks = new Map<string, Promise<unknown>>()
+
+const localAuthLock = async <R>(
+  name: string,
+  _acquireTimeout: number,
+  fn: () => Promise<R>
+): Promise<R> => {
+  const previous = authLocks.get(name) ?? Promise.resolve()
+  const next = previous.then(fn, fn)
+  authLocks.set(name, next)
+  try {
+    return await next
+  } finally {
+    if (authLocks.get(name) === next) authLocks.delete(name)
+  }
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
+    lock: localAuthLock,
   },
   db: {
     schema: 'public',
