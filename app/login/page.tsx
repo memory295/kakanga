@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
@@ -18,8 +18,20 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const { signIn } = useAuth();
+  const { signIn, isAuthenticated, loading } = useAuth();
   const router = useRouter();
+  const [next, setNext] = useState('/dashboard');
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get('from');
+    if (value && value.startsWith('/dashboard')) setNext(value);
+  }, []);
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace(next);
+    }
+  }, [isAuthenticated, loading, next, router]);
 
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -31,9 +43,16 @@ export default function LoginPage() {
 
     try {
       await signIn(email, password);
-      router.push('/dashboard');
+      router.replace(next);
     } catch (err: any) {
-      setError(err.message || 'An error occurred during sign in');
+      const message = err?.message || 'An error occurred during sign in';
+      if (message.toLowerCase().includes('invalid login credentials')) {
+        setError('Incorrect email or password.');
+      } else if (message.toLowerCase().includes('email not confirmed')) {
+        setError('Please confirm your email before signing in.');
+      } else {
+        setError(message);
+      }
     } finally {
       setIsLoading(false);
     }

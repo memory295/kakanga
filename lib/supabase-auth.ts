@@ -3,46 +3,41 @@ import { User } from './types';
 
 export class AuthService {
   static async signIn(email: string, password: string): Promise<User | null> {
-    try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-      if (authError) throw authError;
-      if (!authData.user) return null;
+    if (authError) throw authError;
+    if (!authData.user) throw new Error('Sign in failed. Please try again.');
 
-      // Try to get additional user data from the users table
-      const { data: userData, error: userError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', authData.user.id)
-        .maybeSingle();
+    // Try to get additional user data from the users table
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', authData.user.id)
+      .maybeSingle();
 
-      if (userError && userError.code !== 'PGRST116') { // PGRST116 = no rows returned
-        console.warn('Could not fetch user data:', userError);
-      }
-
-      // Update last login if user data exists
-      if (userData) {
-        await supabase
-          .from('users')
-          .update({ last_login: new Date().toISOString() } as any)
-          .eq('id', authData.user.id);
-      }
-
-      return {
-        id: authData.user.id,
-        email: authData.user.email!,
-        displayName: authData.user.user_metadata?.displayName || (userData as any)?.display_name || null,
-        role: (userData as any)?.role || 'admin',
-        createdAt: (userData as any)?.created_at ? new Date((userData as any).created_at) : new Date(),
-        lastLogin: new Date(),
-      };
-    } catch (error) {
-      console.error('Sign in error:', error);
-      return null;
+    if (userError && userError.code !== 'PGRST116') { // PGRST116 = no rows returned
+      console.warn('Could not fetch user data:', userError);
     }
+
+    // Update last login if user data exists
+    if (userData) {
+      await supabase
+        .from('users')
+        .update({ last_login: new Date().toISOString() } as any)
+        .eq('id', authData.user.id);
+    }
+
+    return {
+      id: authData.user.id,
+      email: authData.user.email!,
+      displayName: authData.user.user_metadata?.displayName || (userData as any)?.display_name || null,
+      role: (userData as any)?.role || 'admin',
+      createdAt: (userData as any)?.created_at ? new Date((userData as any).created_at) : new Date(),
+      lastLogin: new Date(),
+    };
   }
 
   static async signUp(

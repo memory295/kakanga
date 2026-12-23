@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import PageHeader from '@/components/PageHeader';
+import ImageGallery from '@/components/ImageGallery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { updatesService } from '@/lib/supabase-service';
@@ -24,6 +25,8 @@ export default function UpdateDetailPage() {
     return <Layout><PageHeader title="Update" /><div className="section-padding text-center">Loading update...</div></Layout>;
   }
 
+  const images = Array.isArray(update.image) ? update.image : update.image ? [update.image] : [];
+
   return (
     <Layout>
       <PageHeader title={update.title} />
@@ -33,7 +36,7 @@ export default function UpdateDetailPage() {
             <Badge className="bg-primary/10 text-primary hover:bg-primary/10">{update.category}</Badge>
             <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />{new Date(update.publishedDate || update.createdAt).toLocaleDateString()}</span>
           </div>
-          {update.image && <img src={update.image} alt="" className="mb-8 max-h-[480px] w-full rounded-2xl object-cover shadow-md" />}
+          {images.length > 0 && <div className="mb-8"><ImageGallery images={images} title={update.title} /></div>}
           <p className="mb-8 text-xl leading-relaxed text-muted-foreground">{truncateWords(update.content, 35)}</p>
           <div className="whitespace-pre-wrap text-base leading-8 text-foreground">{update.content}</div>
           <Link href="/updates" className="mt-10 inline-block">

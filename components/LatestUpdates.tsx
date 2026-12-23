@@ -34,7 +34,7 @@ export default function LatestUpdates() {
                 <Card className="group h-full overflow-hidden border-0 shadow-md transition-all hover:-translate-y-1 hover:shadow-xl">
                   <div className="aspect-video bg-muted">
                     {update.image ? (
-                      <img src={update.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src={Array.isArray(update.image) ? update.image[0] : update.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center bg-header/10"><Newspaper className="h-10 w-10 text-primary/60" /></div>
                     )}

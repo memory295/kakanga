@@ -32,7 +32,7 @@ export default function UpdatesPage() {
               {featured && (
                 <Link href={`/updates/${featured.id}`} className="group grid overflow-hidden rounded-2xl bg-header text-white shadow-lg md:grid-cols-2">
                   <div className="min-h-64 bg-white/10">
-                    {featured.image && <img src={featured.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+                    {featured.image && <img src={Array.isArray(featured.image) ? featured.image[0] : featured.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                   </div>
                   <div className="flex flex-col justify-center p-8 md:p-12">
                     <Badge className="mb-4 w-fit bg-accent text-accent-foreground">{featured.category}</Badge>
@@ -52,7 +52,7 @@ export default function UpdatesPage() {
                     <Link key={update.id} href={`/updates/${update.id}`}>
                       <Card className="group h-full overflow-hidden border-0 shadow-md transition-all hover:-translate-y-1 hover:shadow-xl">
                         <div className="aspect-video bg-muted">
-                          {update.image && <img src={update.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+                          {update.image && <img src={Array.isArray(update.image) ? update.image[0] : update.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                         </div>
                         <CardContent className="p-6">
                           <Badge variant="secondary" className="mb-3 bg-primary/10 text-primary">{update.category}</Badge>

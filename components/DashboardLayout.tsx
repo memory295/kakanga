@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/contexts/auth-context';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { 
@@ -36,11 +36,14 @@ const navigation = [
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, loading, signOut } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    console.log('DashboardLayout - Auth state:', { user, loading });
-  }, [user, loading]);
+    if (!loading && !user) {
+      router.replace(`/login?from=${encodeURIComponent(pathname || '/dashboard')}`);
+    }
+  }, [loading, user, router, pathname]);
 
   const handleSignOut = async () => {
     try {
@@ -51,8 +54,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     }
   };
 
-  // Always render layout so content pages remain publicly viewable.
-  // Action links and buttons will be gated per-page based on `user`.
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-3 text-sm text-gray-600">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-sm text-gray-600">Redirecting to sign in...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

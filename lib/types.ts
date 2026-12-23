@@ -61,7 +61,7 @@ export interface Update {
   title: string;
   content: string;
   category: string;
-  image?: string;
+  image?: string | string[];
   publishedDate?: Date;
   isPublished: boolean;
   isFeatured: boolean;
@@ -137,7 +137,7 @@ export interface UpdateFormData {
   title: string;
   content: string;
   category: UpdateCategory;
-  image?: string;
+  image?: string | string[];
   publishedDate?: Date;
   isPublished: boolean;
   isFeatured: boolean;
