@@ -39,10 +39,10 @@ export default function NewProject() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    const remaining = Math.max(0, 5 - imageFiles.length);
+    const remaining = Math.max(0, 10 - imageFiles.length);
     const selected = files.slice(0, remaining);
     if (files.length > remaining) {
-      toast({ title: 'Limit reached', description: 'You can upload up to 5 images per project.' });
+      toast({ title: 'Limit reached', description: 'You can upload up to 10 images per project.' });
     }
     const newPreviews = selected.map(file => URL.createObjectURL(file));
     setImageFiles(prev => [...prev, ...selected]);
@@ -258,7 +258,7 @@ export default function NewProject() {
                   className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:bg-primary file:text-white hover:file:bg-primary/90"
                 />
                 <p className="text-sm text-gray-500">
-                  Add up to 5 images. The first image is the cover shown on project cards.
+                  Add up to 10 images. The first image is the cover shown on project cards.
                 </p>
                 
                 {/* Image Previews */}

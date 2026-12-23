@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -45,7 +45,7 @@ export default function UpdateForm({ update }: UpdateFormProps) {
   const addImageUrl = () => {
     const url = imageUrlInput.trim();
     if (!url) return;
-    if (totalImages >= 5) return toast({ title: 'Limit reached', description: 'You can add up to 5 images per update.' });
+    if (totalImages >= 10) return toast({ title: 'Limit reached', description: 'You can add up to 10 images per update.' });
     setImageUrls(prev => [...prev, url]);
     setImageUrlInput('');
   };
@@ -53,9 +53,9 @@ export default function UpdateForm({ update }: UpdateFormProps) {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
     if (!files.length) return;
-    const remaining = Math.max(0, 5 - totalImages);
+    const remaining = Math.max(0, 10 - totalImages);
     const selected = files.slice(0, remaining);
-    if (files.length > remaining) toast({ title: 'Limit reached', description: 'You can add up to 5 images per update.' });
+    if (files.length > remaining) toast({ title: 'Limit reached', description: 'You can add up to 10 images per update.' });
     setImageFiles(prev => [...prev, ...selected]);
     setImagePreviews(prev => [...prev, ...selected.map(f => URL.createObjectURL(f))]);
     e.target.value = '';
@@ -86,7 +86,7 @@ export default function UpdateForm({ update }: UpdateFormProps) {
         return;
       }
     }
-    const images = [...imageUrls, ...uploaded].filter(Boolean).slice(0, 5);
+    const images = [...imageUrls, ...uploaded].filter(Boolean).slice(0, 10);
     const data = {
       title: formData.title.trim(),
       content: formData.content.trim(),
@@ -131,7 +131,7 @@ export default function UpdateForm({ update }: UpdateFormProps) {
               <div className="space-y-2"><Label htmlFor="publishedDate">Publish Date</Label><Input id="publishedDate" type="date" value={formData.publishedDate} onChange={e => setField('publishedDate', e.target.value)} /></div>
             </div>
             <div className="space-y-3">
-              <Label>Images (up to 5)</Label>
+              <Label>Images (up to 10)</Label>
               <p className="text-sm text-gray-500">First image is the cover shown on cards. Add more to show a gallery on the update page.</p>
               <div className="flex gap-2">
                 <Input value={imageUrlInput} onChange={e => setImageUrlInput(e.target.value)} placeholder="https://image-url..." />
@@ -139,18 +139,18 @@ export default function UpdateForm({ update }: UpdateFormProps) {
               </div>
               <Input type="file" accept="image/*" multiple onChange={handleImageUpload} className="file:mr-4 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-primary/90" />
               {(imageUrls.length > 0 || imagePreviews.length > 0) && (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {imageUrls.map((url, index) => (
                     <div key={`url-${index}-${url}`} className="relative">
                       <div className="aspect-video overflow-hidden rounded-lg border"><img src={url} alt={`Image ${index + 1}`} className="h-full w-full object-cover" /></div>
-                      <button type="button" onClick={() => removeUrl(index)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs">×</button>
+                      <button type="button" onClick={() => removeUrl(index)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs">Ã—</button>
                       {index === 0 && imagePreviews.length === 0 && <div className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded text-xs">Cover</div>}
                     </div>
                   ))}
                   {imagePreviews.map((preview, index) => (
                     <div key={`file-${index}`} className="relative">
                       <div className="aspect-video overflow-hidden rounded-lg border"><img src={preview} alt={`New ${index + 1}`} className="h-full w-full object-cover" /></div>
-                      <button type="button" onClick={() => removeFile(index)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs">×</button>
+                      <button type="button" onClick={() => removeFile(index)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs">Ã—</button>
                       {imageUrls.length === 0 && index === 0 && <div className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded text-xs">Cover</div>}
                     </div>
                   ))}
@@ -168,3 +168,5 @@ export default function UpdateForm({ update }: UpdateFormProps) {
     </div>
   );
 }
+
+

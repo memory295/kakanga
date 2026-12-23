@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -82,10 +82,10 @@ export default function EditProject() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    const remaining = Math.max(0, 5 - imageFiles.length);
+    const remaining = Math.max(0, 10 - imageFiles.length);
     const selected = files.slice(0, remaining);
     if (files.length > remaining) {
-      toast({ title: 'Limit reached', description: 'You can upload up to 5 images per project.' });
+      toast({ title: 'Limit reached', description: 'You can upload up to 10 images per project.' });
     }
     const newPreviews = selected.map(file => URL.createObjectURL(file));
     setImageFiles(prev => [...prev, ...selected]);
@@ -313,7 +313,7 @@ export default function EditProject() {
                   className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:bg-primary file:text-white hover:file:bg-primary/90"
                 />
                 <p className="text-sm text-gray-500">
-                  Select new images to replace existing ones. Leave empty to keep current images.
+                  Select new images to replace existing ones (up to 10 total). Leave empty to keep current images.
                 </p>
                 
                 {/* Current Images */}
@@ -356,7 +356,7 @@ export default function EditProject() {
                             onClick={() => removeImage(index)}
                             className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors"
                           >
-                            ×
+                            Ã—
                           </button>
                           {index === 0 && (
                             <div className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded text-xs">
